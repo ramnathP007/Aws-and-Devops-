@@ -5,6 +5,9 @@ Relational Database Service:
     -> It consist of the Tables which has rows and columns
     -> We can access the rows and columns using Structures programming language called MySQL
     -> Mostly this will be in the private subnet
+
+Creation of the RDS:
+====================
     -> To create a RDS follow the below steps
         - To launch a RDS we need the below prerequirities
             # 
@@ -94,8 +97,42 @@ Relational Database Service:
                 > In Maintenance window we can select the prefered time for any Maintenance to take place
                 > We can select the enable deletion protection if we want noone including one who creates the database do not want to delete
             # Click create database
+            # It will ask for the add-on such as creating an elasticache cluster and RDS Proxy if we want we can enable or we can give hide add-on 
 
+Connecting the RDS:
+===================
+    -> To connect to the RDS we can follow the below steps
+        - we can get the endpoint of the RDS by clicking in the Database identifier and we can see in the connectivity & security Tab
+        - Create a EC2 for a RDS 
+        - choose the vpc in which RDS is created and if the EC2 is created in other VPC then VPC peering is needed to access the RDS
+        - Select the SG
+        - In the SG of the RDS make sure the source is set to EC2 machine or trust the security group of the ec2 machine
+        - Launch the machine and login and change to root
+        - Use the command to connect the database (Before that install the mysql using yum install mysql -y or apt install mysql -y)
+            > mysql -h endpoint (RDS endpoint) -P Port number - u username -p password
 
+Read Replica:
+=============
+    -> This is also the copy of the master but here there is no write allowed
+    -> The standby is not accessible as there is no endpoint for that but Replica is a active database where the read options is done
+    -> We can take the Replica of the master and we create the replica of the master and reduce the load of the master by routing the read to this replica using the replica endpoint
+    -> Replica is used for some analytical purposes
 
+Extras:
+    -> We can also create snapshots of the RDS instance so that the RDS datas will be taken as backups
+    -> For Aurora MySQL and PostgreSQL we have the query editor in the console itself for others we need to login to the instance and run the query manually
+    -> In the performance insights we can see the performance of the RDS like how much read and write are done
+    -> We can give the automated backups enable and we can set the retension period (How long should the backup should be kept)
+    -> We can also reserve the instances for a longer period for the cost cutting
 
-    
+Subnet group:
+=============
+    -> Used to create the databased based on the subnets
+    -> For Multi AZ cluster we need 3 databases in 3 different subnet
+    -> For Multi AZ instance we need 2 databases in 2 different subnet
+
+Parameter group:
+===============
+
+Option group:
+=============
