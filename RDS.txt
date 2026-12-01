@@ -67,7 +67,33 @@ Relational Database Service:
                 > If we need we can also enable the RDS Proxy for high scalibity, resiliency and security
                 > We can also set a certificate authority for extra layer of security by validating the connections is being made to an AWS database. It does so by checking the server certificate that is automatically installed on all the databases that we provision
                 > In the additional configuration
-                    # we can give the port number based on the Selected database engine
+                    $ we can give the port number based on the Selected database engine (For example MySQL - 3306, PostgreSQL - 5432)
+                >Tag is optional
+                > In the database authentication
+                    $ Password authentication (authentication using the database password)
+                    $ Password and IAM database authentication (authentication using the database password and use credential through AWS IAM user and roles)
+                    $ Password and Kerberos authentication(Choose a directory in which we want to allow authorised users to authenticate with this DB instance using Kerberos authentication)
+                > If we want we can enable the monitoring
+            # In the additional configuration
+                > In the database options
+                    $ we can give a name for the initial database in the database instance we are creating Eg. Youtube
+                    $ NOTES:
+                        * RDMS - Relational Database Management Service -> Learning
+                        * DB - DataBase -> Youtube
+                        * Tables - Students, Payments etc..
+                    $ We can select the DB parameter group -> default.mysql8.0
+                    $ We can select the option group -> default:mysql-8-0
+                > If we want we can enable the automated backups
+                > If we want we can enable the Encryption
+                > We can also enable additional logs by selecting the Log exports
+                    $ Audit Log
+                    $ Error Log
+                    $ General Log
+                    $ Slow query Log
+                > In Maintenance we can select if we want to enable automatic minor version upgrade
+                > In Maintenance window we can select the prefered time for any Maintenance to take place
+                > We can select the enable deletion protection if we want noone including one who creates the database do not want to delete
+            # Click create database
 
 
 
