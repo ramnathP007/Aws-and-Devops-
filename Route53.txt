@@ -1,0 +1,40 @@
+Route53:
+========
+    -> We can get a domain names in the following websites
+        - Godaddy
+        - Hostinger
+        - AWS (Register a domain)
+        - Freenom
+    -> To map the domain and make it accessible follow the below steps eg. arunawsdevops.xyz
+        - After getting the domain name in the DNS management service click the create a hosted zone
+        - In the hosted zone configuration
+            # Give the domain name - give arunawsdevops.xyz
+            # Description is optional
+            # In the type we can select based on the accessiblity of the domain
+                > Public hosted zone - Accessible in the internet
+                > Private hosted zone - Accessible only inside the VPC
+            # Tags may be optional
+            # click create a hosted zone
+            # Now there will be NS and SOA records in the zones
+                > NS  - Used to authenticate the user and connect the domain name purchased website to the hosted zone and this can be edited by the domain name owner only. go to the website in which you have brought the domain and in the manage dns and nameserver edit and add the ns which you have got in the hosted zone to access the domain
+                > SOA - 
+            # DNS resolution work flow
+                > domain name -> Local cache -> /etc/host -> Recursive resolver -> Root server -> TLD server -> IP resolved -> Real server
+            # Now we can add the record for our domain by following steps
+                > Click add record
+                > In record name we can give sub domain if we want or we can give the A record for the zone itself ie arunawsdevops.xyz (If we need we can give dev.arunawsdevops.xyz)
+                > select the record type of A record
+                > In the value we can give the IP of the instance the domain should hit 
+                > We can keep the TTL value in sec (usually 300) --> this is the time we allow the dns resolver to cache the information of the record
+                > We can select the Routing policy
+                    $ Simple routing policy -> This will route to a single resource (EC2 machine, Load balancer)
+                    $ Failover routing policy -> Use when we want to configure active-passive Failover. we can use Failover we can use Geolocation routing to create record in a private hosted zone
+                        * Works based on the health check
+                    $ Geolocation routing policy -> Use when we want to route traffic based on the location of your users. you can use Geolocation routing to create records in a private hosted zone
+                    $ Geoproximity routing policy -> Use when you want route traffic based on the location of the resources and optionally shift traffic from resources in one location to resources in the other location.We can use Geoproximity routing to create record in a private hosted zone
+                    $ Latency routing policy -> Use when you have resources in multiple AWS Regions and you want to route traffic to the Region that provides the best latency. You can use latency routing to create records in a private hosted zone.
+                    $ IP based routing policy -> Use when you want to route traffic based on the location of your users, and have the IP addresses that the traffic originates from.
+                    $ Multivalue answer routing policy ->  Use when you want Route 53 to respond to DNS queries with up to eight healthy records selected at random. You can use multivalue answer routing to create records in a private hosted zone.
+                    $ Weighted routing policy -> Use to route traffic to multiple resources in proportions that you specify. You can use weighted routing to create records in a private hosted zone.
+                    $ AZ-affinity routing policy -> Use when you want to route traffic to resources in the same Availability Zone (AZ), Zone Group, or AWS Region that the query comes from, with automatic fallback to a less specific location. You can use AZ-affinity routing to create records in a private hosted zone.
+            
