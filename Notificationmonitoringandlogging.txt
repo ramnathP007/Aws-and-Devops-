@@ -1,1 +1,163 @@
 
+SNS (Simple Notification Service):
+==================================
+    -> Used to notify a event of an aws resource
+    -> Message (EC2 instance crashed) -> SNS (This will have multiple topic (name Alarm) -> Under which there will be subsribers addded to that topic (Say devops eng,aws eng, manager))
+    -> This is a one to many mechanism (Broadcast)
+    -> We can create a SNS topic using the following steps
+        - Go to the SNS dashboard
+        - Click create topic
+        - In details select the type of the topic
+            # FIFO (First-in, First-out)
+                > Strictly preserved the Message ordering
+                > Exactly-once Message delivery
+                > Subscription protocol: SQS
+            # Standard
+                > Best-effort Message ordering
+                > At-least once Message delivery
+                > Subscription protocol: SQS,Lambda,Data Firehose,HTTP,SMS,email,mobile application endpoint
+        - Give a name for the topic (Eg. Alarm)
+        - In the display name - optional (Short name displayed while message comming in the mobile)
+        - In the Encryption we can set optional (The message will be encrypted my aws)
+        - In the Access policy - optional
+            # choose method
+                > Basic - use Simple criteria to define a basic access policy
+                > Advanced - Use a JSON object to define an advanced access policy
+            # Publishers (who can publish a message in this topic)
+                > Only the topic owner
+                > Everyone
+                > Only the specified AWS accounts
+            # Subsribers (who can subsribe this topic)
+                > Only the topic owner
+                > Everyone
+                > Only the specified AWS accounts
+            # Data protection policy - optional (Used to prevent the unwanted messages to be published)
+            # Delivery policy (HTTP/S) - optional
+            # Delivery Status logging - optional
+                > Log delivery Status for these protocols
+                    $ AWS Lambda
+                    $ AWS SQS
+                    $ HTTP/S 
+                    $ Platform application endpoint
+                    $ Amazon Kinesus Data Firehose
+                > Success sample rate (The percentage of Successful message deliveries to log)
+                    $  %
+                > IAM roles
+                    $ Service roles
+                        * Use the esisting Service roles
+                        * Create a new Service roles
+            # Tags - optional
+            # Active tracing - optional
+        - Click create topic
+        - Now we can add a subsriber for this topic by the following steps
+            # In the SNS topic dashboard click the Subscription
+            # Click create Subscription
+            # In the details
+                $ select the topic arn (The topic we created)
+                $ select the protocol (SMS, email, http, https, Lambda, email JSON) Eg. email
+                $ endpoint - Give the email (We should confirm the Subscription by in the mail after selecting the Subscription)
+                $ Subscription filter policy - optional
+                $ Redrive policy (dead-letter queue) -optional
+            # click create Subscription
+            # Now the Subscription will be in pending confirmation state unless the subsriber confirms through the mail/SMS
+                > Now I can add n number of subsribers to the topic
+            # To publish a message to all the subsribers we can do by following the below steps
+                > Select the topic and click publish message
+                > In Message details
+                    # Subject-optional 
+                    # Time to Live (TTL) -optional (This will be application for the mobile endpoint - Like breakpoint ready in the zomoto, swiggy)
+                > In message body
+                    # message structure
+                        * Identical payload for all delivery protocols (The same payload is sent to endpoint subsribed to the topic, regardless of their delivery partner)
+                        * Custom payload for each delivery protocol (The different payload are sent to endpoint subsribed to the topic, regardless of their delivery partner)
+                    # Message body to send to the endpoint
+                        * Actual message
+                > In message attributes (optional)
+                    * Type: String
+                    * Name: From 
+                    * Value: LWM 
+                > Click publish message
+
+Cloud Watch:
+============
+    -> Used to monitor the entire aws resources
+    -> SRE team has been launched by google mainly for the monitoring
+    -> In the dashboard of the Cloud watch we have a automatic dashboard (Built in dashboard for monitoring the EC2,EBS,etc..)
+    -> We can also create a dashboard for our own by following the below steps
+        - Go to the dashboard and click create dashboard
+        - Give a name for the dashboard
+        - We can select the widget
+            # Data type
+                $ Metrics
+                $ Logs
+                $ Alarms
+            # widget Type
+                $ Line
+                $ Data table
+                $ number
+                $ Gauge
+                $ Stacked area
+                $ Pie 
+                $ Bar 
+                $ Explorer
+        - Next it will ask to add the Metrics based on the widget type we select
+        - Select the resource and the metrics you need for monitoring
+        - Click create widget
+        - Now we will get the widget in the dashboard
+        - We can give a name for the widget in the dashboard by hovering near the widget name and give edit and rename
+        - We cannot see the memory utilisation (Since it will not come in the Built-in metrics) in the cloud watch and for that we need to install the cloud watch agent in that machine by following the below steps
+            # Login the machine (EC2,RDS,etc..)
+            # Use the cmd
+                > sudo yum update && sudo yum install amazon-cloudwatch-agent
+                > To setup the cloudwatch agent configuration file with wizard follow the official documentation of the AWS
+                > once the cloudwatch agent is set we need to start the cloudwatch agent using the command -> systemctl start amazon-cloudwatch-agent && systemctl enable amazon-cloudwatch-agent
+            # Now we can see a CWAgent in the metric selection
+        - We can set a Alarm by the following steps
+            # Go to the Alarm dashboard
+            # Click create Alarm
+            # In the specify metric and condition
+                > Select the metric (CPU of EC2)
+                > Statistic (Average,sum,min,max,etc..)
+                > Period (30 seconds)
+            # In the conditions
+                > Threshold type
+                    * Static (A specific Value)
+                    * Anamoly detection (In a range) 
+                    * whenever metric is
+                        $ Greater
+                        $ Greater/Equal
+                        $ Lower/Equal
+                        $ Lower
+                    * than (define the Threshold Value)
+            # Give Next
+            # In the configure actions
+                > Alarm state trigger
+                    * In Alarm (The metric or expression is outside of the defined Threshold)
+                    * OK (The metric or expression is within of the defined Threshold)
+                    * Insufficient data (The Alarm has just started or not enough data is available)
+                > Send a notification to the following SNS topic
+                    * Select an existing SNS topic (As of now selected)
+                    * Create new topic
+                    * Use topic ARN to notify other accounts
+                > Send a notification to (Select the existing Alarm SNS topic)
+                > Email (endpoint)
+            # Give next 
+            # In the add name and description
+                > Name and description
+                    * Alarm Name (CPU Util)
+                    * Alarm description - optional
+            # Give next
+            # Review and create the Alarm
+            # Now we will start to get the Alarm if the Threshold of the metric is trigger based on the condition
+
+Cloud Trail:
+============
+    -> This is a log generation tool
+    -> This collects the event history of the Service (Like the audit in zac)
+    -> In this we can see which user has terminated or done what activity
+    -> We can also create a Alarm 
+    -> We can also create a new trail based on the requirement which will be stored in the S3 Bucket
+
+
+
+
