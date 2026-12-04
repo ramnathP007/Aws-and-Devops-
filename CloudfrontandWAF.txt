@@ -1,1 +1,117 @@
+CloudFront:
+===========
+    -> This is a content delivery network which is present in between the DNS and the internet facing LB
+    -> This is content to the Resources and static content present in the S3 Bucket
+    -> This is used to reduce the latency
+    -> We will use the edge locations for reducing the latency
+    -> Lets say a request travels from Vellore to Hyderabad through internet so that will have a high congestion. SO AWS provides a Edge locations where they will be connected to the data centers though internal network and the call from the Vellore travels to the edge locations and from that through the internal network it will to the data centers without latency
+    -> When we enable the AWS S3 transfer this will use the edge locations for latency increase
+    -> Cache servers
+        - Temporarily we can store the data in the edge locations servers
+        - Once we enable the CloudFront we will get the cache servers which will store the contents and also cache the websites so that it will be very faster than normal call
+        - This will be used for home pages and some static contents
+        - If we want the backend connection then it will redirect to the LB
+    -> To create a Cloud front we can for the following steps
+        - Login the S3 Create a new Bucket
+        - Give public access
+        - Enable ACL (Bucket owner prefered)
+        - create Bucket
+        - Upload a static media (Images,index.html)
+        - In prefered ACL's select Grant public-read access to access the S3 object url externally
+        - Now Go to the CloudFront and click create a CloudFront distribution
+            > In Origin choose your the S3 Bucket
+            > In Origin domain select the S3 Bucket
+            > Give a Name for the CloudFront
+            > Origin path -optional ()
+            > Origin access
+                # Public (If the Bucket is public)
+                # Origin access control settings (If the bucket is private) -> we need to give the access CloudFront to access the bucket in the S3
+                # Legacy access identities
+            > Enable Origin Shield (Adding a additional caching layer)
+                # Yes
+                # No 
+            > Default Cache behaviour (In the cache policy we can set the ttl value from 1sec to 365 days)
+            > Click create distribution
+            > We will get a distribution domain Name (url)
+    -> If there is new release but the ttl of the cache is say 1 day so to manually delete and update the cache, we can create a invalidation rule by following the below rule
+        - In the CloudFront we created there will be a invalidation tab 
+            > Click create invalidation
+            > In object paths add the path
+                # /* (To delete all the files and update the latest file in the cache)
+        - We can also give a custom error page by following the below steps
+            > In the error pages tab
+                Click custom error responses
+        
+
+WAF (Web Application Firewall):
+===============================
+    -> Used to protect the attacks such as DDoS attack (flooding the targeted machine or resource with superfluous requests in an attempt to overload systems and prevent some or all legitimate requests from being fulfilled.)
+    -> To reduce the attacks we can set a ratelimit like only a user can access these many request in a interval of time then we can block that user IP
+    -> To create a WAF we can create a Webacl follow the below steps
+        - Go to the WAF and click create Webacl
+        - Select the resource type
+            # CloudFront
+            # Regional services (LB,API Gateway,etc..)
+        - Give a Name for the WAF (TestWAF)
+        - Description optional
+        - Cloudwatch metric name (To enable Cloudwatch)
+        - Associated AWS Resources - optional (To map other Resources if selected Regional)
+        - In Web request body inspection - optional (By Default 16KB of body size limit) - Rules that inspects the web request body are limited to 16 KB by Default
+        - Give next
+        - Add Rules and rule groups
+            - Self managed 
+                # To block a IP use IP set (We can give a Ip set to block or Allow)
+                # Rule Builder will be enabled
+                    * Rule name (SQL Injection)
+                    * type
+                        $ Regular rule
+                        $ Rate-based rule
+                    * If a request 
+                        $ matches the statement 
+                        $ matches all the statement (AND)
+                        $ matches at least one of the statement (OR)
+                        $ doesn't match the statement (NOT)
+                    * Inspect 
+                        $ Single header
+                        $ All headers
+                        $ cookies
+                        $ Single query parameter
+                        $ All query parameter
+                        $ URL path
+                        $ query String
+                    * Match type
+                        String match condition
+                        $ exactly matches
+                        $ starts with String
+                        $ ends with String
+                        $ contains String
+                        $ contains words
+                        $ Matches pattern from regex pattern set
+                        $ matches Regular expression
+                        size match condition
+                        $ Size equals
+                        $ Size equals to
+                        $ Size less than or equal to 
+                        $ Size less than
+                        $ Size greater than or equal to
+                    * String to match
+                        $ SELECT 
+                    * Text transformation
+                    *Then
+                        $ Action 
+                            @ Allow
+                            @ Block 
+                            @ Count
+                            @ CAPTCHA (Customise)
+                            @ Challenge
+                    * custom response - optional
+                    * Add Label - optional
+                    * give next
+                    * We can set the priority for the rules as well
+                    * Give next
+                    * Configure metrics
+                        $ We can add Cloudwatch
+                    * Give create Webacl
+                # Rule groups
+            - AWS managed (Aws will be adding and managing the Rules)
 
